@@ -1,3 +1,4 @@
+
 using ReservationSalles.ViewModels;
 
 namespace ReservationSalles.Views;
@@ -14,10 +15,10 @@ public partial class DashboardPage : ContentPage
         BindingContext = _viewModel;
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
 
-        _viewModel.Actualiser();
+        await _viewModel.Actualiser();
     }
 }

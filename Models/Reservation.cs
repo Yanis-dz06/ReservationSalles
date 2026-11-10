@@ -1,7 +1,13 @@
-﻿namespace ReservationSalles.Models;
+﻿
+using SQLite;
+
+namespace ReservationSalles.Models;
 
 public class Reservation
 {
+    [PrimaryKey, AutoIncrement]
+    public int Id { get; set; }
+
     public string NomUtilisateur { get; set; } = string.Empty;
 
     public string NomSalle { get; set; } = string.Empty;

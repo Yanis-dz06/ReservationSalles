@@ -76,9 +76,9 @@
                 Title="Choisissez une plage horaire"
                 TextColor="Black"/>
 
-            <!-- Bouton -->
+            <!-- Bouton Ajouter ou Modifier -->
             <Button
-                Text="Réserver"
+                Text="{Binding TexteBouton}"
                 HeightRequest="60"
                 BackgroundColor="#1976D2"
                 TextColor="White"

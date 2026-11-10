@@ -1,14 +1,24 @@
-﻿using System.ComponentModel;
-using ReservationSalles.Models;
+﻿
+using System.ComponentModel;
+using ReservationSalles.Services;
 
 namespace ReservationSalles.ViewModels;
 
 public class DashboardViewModel : INotifyPropertyChanged
 {
-    public event PropertyChangedEventHandler? PropertyChanged;
+    private int nombreReservations;
 
-    public int NombreReservations =>
-        ReservationService.Partage.Reservations.Count;
+    public int NombreReservations
+    {
+        get => nombreReservations;
+        set
+        {
+            nombreReservations = value;
+            PropertyChanged?.Invoke(
+                this,
+                new PropertyChangedEventArgs(nameof(NombreReservations)));
+        }
+    }
 
     public int NombreSallesDisponibles => 10;
 
@@ -22,10 +32,14 @@ public class DashboardViewModel : INotifyPropertyChanged
         });
     }
 
-    public void Actualiser()
+    public async Task Actualiser()
     {
-        PropertyChanged?.Invoke(
-            this,
-            new PropertyChangedEventArgs(nameof(NombreReservations)));
+        await BaseReservations.Partage.Initialiser();
+
+        var reservations = await BaseReservations.Partage.Lire();
+
+        NombreReservations = reservations.Count;
     }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 }

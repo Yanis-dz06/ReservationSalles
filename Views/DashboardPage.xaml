@@ -64,7 +64,7 @@
 
             </Frame>
 
-            <!-- Réservations -->
+            <!-- Réservations enregistrées -->
             <Frame
                 WidthRequest="220"
                 HeightRequest="150"
@@ -75,7 +75,7 @@
                 <VerticalStackLayout>
 
                     <Label
-                        Text="Réservations simulées"
+                        Text="Réservations enregistrées"
                         FontSize="18"
                         FontAttributes="Bold"
                         TextColor="#1976D2"

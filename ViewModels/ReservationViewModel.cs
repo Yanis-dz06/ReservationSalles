@@ -1,5 +1,7 @@
-﻿using System.ComponentModel;
+﻿
+using System.ComponentModel;
 using ReservationSalles.Models;
+using ReservationSalles.Services;
 
 namespace ReservationSalles.ViewModels;
 
@@ -10,6 +12,8 @@ public class ReservationViewModel : INotifyPropertyChanged
     private DateTime _dateReservation = DateTime.Today;
     private string _horaireSelectionne = "";
 
+    private int _reservationId = 0;
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public string NomUtilisateur
@@ -18,7 +22,6 @@ public class ReservationViewModel : INotifyPropertyChanged
         set
         {
             _nomUtilisateur = value;
-
             PropertyChanged?.Invoke(
                 this,
                 new PropertyChangedEventArgs(nameof(NomUtilisateur)));
@@ -39,7 +42,6 @@ public class ReservationViewModel : INotifyPropertyChanged
         set
         {
             _salleSelectionnee = value;
-
             PropertyChanged?.Invoke(
                 this,
                 new PropertyChangedEventArgs(nameof(SalleSelectionnee)));
@@ -52,7 +54,6 @@ public class ReservationViewModel : INotifyPropertyChanged
         set
         {
             _dateReservation = value;
-
             PropertyChanged?.Invoke(
                 this,
                 new PropertyChangedEventArgs(nameof(DateReservation)));
@@ -74,12 +75,14 @@ public class ReservationViewModel : INotifyPropertyChanged
         set
         {
             _horaireSelectionne = value;
-
             PropertyChanged?.Invoke(
                 this,
                 new PropertyChangedEventArgs(nameof(HoraireSelectionne)));
         }
     }
+
+    public string TexteBouton =>
+        _reservationId == 0 ? "Réserver" : "Enregistrer les modifications";
 
     public Command ReserverCommand { get; }
 
@@ -91,69 +94,99 @@ public class ReservationViewModel : INotifyPropertyChanged
         });
     }
 
+    public void ChargerReservation(Reservation reservation)
+    {
+        _reservationId = reservation.Id;
+
+        NomUtilisateur = reservation.NomUtilisateur;
+        SalleSelectionnee = reservation.NomSalle;
+        DateReservation = reservation.Date;
+        HoraireSelectionne = reservation.PlageHoraire;
+
+        PropertyChanged?.Invoke(
+            this,
+            new PropertyChangedEventArgs(nameof(TexteBouton)));
+    }
+
     private async Task Reserver()
     {
-        // Vérifier le nom
         if (string.IsNullOrWhiteSpace(NomUtilisateur))
         {
             await Shell.Current.DisplayAlert(
                 "Information manquante",
                 "Veuillez entrer votre nom.",
                 "OK");
-
             return;
         }
 
-        // Vérifier la salle
         if (string.IsNullOrWhiteSpace(SalleSelectionnee))
         {
             await Shell.Current.DisplayAlert(
                 "Information manquante",
                 "Veuillez choisir une salle.",
                 "OK");
-
             return;
         }
 
-        // Vérifier l'horaire
         if (string.IsNullOrWhiteSpace(HoraireSelectionne))
         {
             await Shell.Current.DisplayAlert(
                 "Information manquante",
                 "Veuillez choisir une plage horaire.",
                 "OK");
-
             return;
         }
 
-        Reservation nouvelleReservation = new Reservation
+        await BaseReservations.Partage.Initialiser();
+
+        List<Reservation> reservations =
+            await BaseReservations.Partage.Lire();
+
+        foreach (Reservation reservation in reservations)
         {
+            if (reservation.Id != _reservationId &&
+                reservation.NomSalle == SalleSelectionnee &&
+                reservation.Date.Date == DateReservation.Date &&
+                reservation.PlageHoraire == HoraireSelectionne)
+            {
+                await Shell.Current.DisplayAlert(
+                    "Salle indisponible",
+                    $"La {SalleSelectionnee} est déjà réservée le {DateReservation:dd/MM/yyyy} de {HoraireSelectionne}.",
+                    "OK");
+                return;
+            }
+        }
+
+        Reservation reservationEnregistree = new Reservation
+        {
+            Id = _reservationId,
             NomUtilisateur = NomUtilisateur.Trim(),
             NomSalle = SalleSelectionnee,
             Date = DateReservation,
             PlageHoraire = HoraireSelectionne
         };
 
-        bool ajoutReussi =
-            ReservationService.Partage.AjouterReservation(
-                nouvelleReservation);
-
-        if (!ajoutReussi)
+        if (_reservationId == 0)
         {
-            await Shell.Current.DisplayAlert(
-                "Salle indisponible",
-                $"La {SalleSelectionnee} est déjà réservée le {DateReservation:dd/MM/yyyy} de {HoraireSelectionne}.",
-                "OK");
+            await BaseReservations.Partage.Ajouter(
+                reservationEnregistree);
 
-            return;
+            await Shell.Current.DisplayAlert(
+                "Réservation confirmée",
+                "La réservation a été enregistrée.",
+                "OK");
+        }
+        else
+        {
+            await BaseReservations.Partage.Modifier(
+                reservationEnregistree);
+
+            await Shell.Current.DisplayAlert(
+                "Modification confirmée",
+                "La réservation a été modifiée.",
+                "OK");
         }
 
-        await Shell.Current.DisplayAlert(
-            "Réservation confirmée",
-            $"Nom : {NomUtilisateur}\n" +
-            $"Salle : {SalleSelectionnee}\n" +
-            $"Date : {DateReservation:dd/MM/yyyy}\n" +
-            $"Plage horaire : {HoraireSelectionne}",
-            "OK");
+        await Shell.Current.GoToAsync("..");
     }
 }
