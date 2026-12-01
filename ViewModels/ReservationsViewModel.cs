@@ -1,13 +1,45 @@
 ﻿
+using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.Maui.Controls;
 using ReservationSalles.Models;
 using ReservationSalles.Services;
 
 namespace ReservationSalles.ViewModels;
 
-public class ReservationsViewModel
+public class ReservationsViewModel : INotifyPropertyChanged
 {
+    // Liste affichée dans l'application
     public ObservableCollection<Reservation> Reservations { get; } = new();
+
+    // Liste complète des réservations SQLite
+    private List<Reservation> _toutesLesReservations = new();
+
+    private string _texteRecherche = "";
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public string TexteRecherche
+    {
+        get => _texteRecherche;
+        set
+        {
+            if (_texteRecherche != value)
+            {
+                _texteRecherche = value ?? "";
+
+                PropertyChanged?.Invoke(
+                    this,
+                    new PropertyChangedEventArgs(nameof(TexteRecherche)));
+
+                FiltrerReservations();
+            }
+        }
+    }
 
     public Command AjouterCommand { get; }
 
@@ -25,21 +57,53 @@ public class ReservationsViewModel
             async (reservation) => await Supprimer(reservation));
     }
 
+    // Charger les réservations depuis SQLite
     public async Task Charger()
     {
         await BaseReservations.Partage.Initialiser();
 
-        List<Reservation> lignes =
+        _toutesLesReservations =
             await BaseReservations.Partage.Lire();
+
+        // Appliquer la recherche actuelle
+        FiltrerReservations();
+    }
+
+    // Filtrer les réservations
+    private void FiltrerReservations()
+    {
+        string recherche = (_texteRecherche ?? "")
+            .Trim()
+            .ToLowerInvariant();
+
+        var resultats = _toutesLesReservations.Where(r =>
+            string.IsNullOrEmpty(recherche) ||
+
+            (r.NomUtilisateur ?? "")
+                .ToLowerInvariant()
+                .Contains(recherche) ||
+
+            (r.NomSalle ?? "")
+                .ToLowerInvariant()
+                .Contains(recherche) ||
+
+            r.Date.ToString("dd/MM/yyyy")
+                .Contains(recherche) ||
+
+            (r.PlageHoraire ?? "")
+                .ToLowerInvariant()
+                .Contains(recherche)
+        ).ToList();
 
         Reservations.Clear();
 
-        foreach (Reservation ligne in lignes)
+        foreach (Reservation reservation in resultats)
         {
-            Reservations.Add(ligne);
+            Reservations.Add(reservation);
         }
     }
 
+    // Supprimer une réservation
     public async Task Supprimer(Reservation reservation)
     {
         if (reservation == null)
@@ -53,13 +117,14 @@ public class ReservationsViewModel
             "Oui",
             "Non");
 
-        if (confirmation == false)
+        if (!confirmation)
         {
             return;
         }
 
         await BaseReservations.Partage.Supprimer(reservation);
 
+        // Recharger les données après suppression
         await Charger();
 
         await Shell.Current.DisplayAlert(

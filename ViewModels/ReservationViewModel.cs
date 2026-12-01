@@ -1,5 +1,11 @@
 ﻿
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.Maui.Controls;
 using ReservationSalles.Models;
 using ReservationSalles.Services;
 
@@ -11,8 +17,8 @@ public class ReservationViewModel : INotifyPropertyChanged
     private string _salleSelectionnee = "";
     private DateTime _dateReservation = DateTime.Today;
     private string _horaireSelectionne = "";
-
     private int _reservationId = 0;
+    private int _versionChargement = 0;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -22,9 +28,7 @@ public class ReservationViewModel : INotifyPropertyChanged
         set
         {
             _nomUtilisateur = value;
-            PropertyChanged?.Invoke(
-                this,
-                new PropertyChangedEventArgs(nameof(NomUtilisateur)));
+            Notifier(nameof(NomUtilisateur));
         }
     }
 
@@ -42,9 +46,8 @@ public class ReservationViewModel : INotifyPropertyChanged
         set
         {
             _salleSelectionnee = value;
-            PropertyChanged?.Invoke(
-                this,
-                new PropertyChangedEventArgs(nameof(SalleSelectionnee)));
+            Notifier(nameof(SalleSelectionnee));
+            _ = ActualiserHoraires();
         }
     }
 
@@ -54,13 +57,12 @@ public class ReservationViewModel : INotifyPropertyChanged
         set
         {
             _dateReservation = value;
-            PropertyChanged?.Invoke(
-                this,
-                new PropertyChangedEventArgs(nameof(DateReservation)));
+            Notifier(nameof(DateReservation));
+            _ = ActualiserHoraires();
         }
     }
 
-    public List<string> Horaires { get; } = new()
+    private readonly List<string> _tousLesHoraires = new()
     {
         "08:00 - 10:00",
         "10:00 - 12:00",
@@ -69,20 +71,22 @@ public class ReservationViewModel : INotifyPropertyChanged
         "16:00 - 18:00"
     };
 
+    public ObservableCollection<string> Horaires { get; } = new();
+
     public string HoraireSelectionne
     {
         get => _horaireSelectionne;
         set
         {
             _horaireSelectionne = value;
-            PropertyChanged?.Invoke(
-                this,
-                new PropertyChangedEventArgs(nameof(HoraireSelectionne)));
+            Notifier(nameof(HoraireSelectionne));
         }
     }
 
     public string TexteBouton =>
-        _reservationId == 0 ? "Réserver" : "Enregistrer les modifications";
+        _reservationId == 0
+            ? "Réserver"
+            : "Enregistrer les modifications";
 
     public Command ReserverCommand { get; }
 
@@ -92,6 +96,65 @@ public class ReservationViewModel : INotifyPropertyChanged
         {
             await Reserver();
         });
+
+        foreach (string horaire in _tousLesHoraires)
+        {
+            Horaires.Add(horaire);
+        }
+    }
+
+    private void Notifier(string propriete)
+    {
+        PropertyChanged?.Invoke(
+            this,
+            new PropertyChangedEventArgs(propriete));
+    }
+
+    public async Task ActualiserHoraires()
+    {
+        int version = ++_versionChargement;
+
+        if (string.IsNullOrWhiteSpace(SalleSelectionnee))
+        {
+            return;
+        }
+
+        try
+        {
+            await BaseReservations.Partage.Initialiser();
+
+            List<Reservation> reservations =
+                await BaseReservations.Partage.Lire();
+
+            if (version != _versionChargement)
+                return;
+
+            List<string> horairesDisponibles =
+                _tousLesHoraires
+                    .Where(h => !reservations.Any(r =>
+                        r.Id != _reservationId &&
+                        r.NomSalle == SalleSelectionnee &&
+                        r.Date.Date == DateReservation.Date &&
+                        r.PlageHoraire == h))
+                    .ToList();
+
+            Horaires.Clear();
+
+            foreach (string horaire in horairesDisponibles)
+            {
+                Horaires.Add(horaire);
+            }
+
+            if (!horairesDisponibles.Contains(HoraireSelectionne))
+            {
+                HoraireSelectionne = "";
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(
+                $"Erreur de chargement des horaires : {ex.Message}");
+        }
     }
 
     public void ChargerReservation(Reservation reservation)
@@ -103,9 +166,9 @@ public class ReservationViewModel : INotifyPropertyChanged
         DateReservation = reservation.Date;
         HoraireSelectionne = reservation.PlageHoraire;
 
-        PropertyChanged?.Invoke(
-            this,
-            new PropertyChangedEventArgs(nameof(TexteBouton)));
+        Notifier(nameof(TexteBouton));
+
+        _ = ActualiserHoraires();
     }
 
     private async Task Reserver()
@@ -153,6 +216,8 @@ public class ReservationViewModel : INotifyPropertyChanged
                     "Salle indisponible",
                     $"La {SalleSelectionnee} est déjà réservée le {DateReservation:dd/MM/yyyy} de {HoraireSelectionne}.",
                     "OK");
+
+                await ActualiserHoraires();
                 return;
             }
         }

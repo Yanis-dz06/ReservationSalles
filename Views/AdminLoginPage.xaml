@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ReservationSalles.Views.AdminLoginPage"
+    Title="Connexion administrateur"
+    BackgroundColor="#F5F7FB">
+
+    <ScrollView>
+
+        <VerticalStackLayout
+            Padding="30"
+            Spacing="20"
+            VerticalOptions="Center"
+            MaximumWidthRequest="450">
+
+            <Border
+                BackgroundColor="White"
+                Stroke="#E2E8F0"
+                StrokeShape="RoundRectangle 20"
+                Padding="30">
+
+                <VerticalStackLayout Spacing="20">
+
+                    <!-- Titre -->
+                    <Label
+                        Text="Administration"
+                        FontSize="30"
+                        FontAttributes="Bold"
+                        TextColor="#1976D2"
+                        HorizontalOptions="Center"/>
+
+                    <!-- Description -->
+                    <Label
+                        Text="Connectez-vous pour gérer les réservations"
+                        FontSize="15"
+                        TextColor="Gray"
+                        HorizontalTextAlignment="Center"/>
+
+                    <!-- Adresse e-mail -->
+                    <Label
+                        Text="Adresse e-mail"
+                        FontAttributes="Bold"
+                        TextColor="#334155"/>
+
+                    <Entry
+                        x:Name="EmailEntry"
+                        Placeholder="Entrez votre adresse e-mail"
+                        Keyboard="Email"
+                        TextColor="Black"
+                        BackgroundColor="#F1F5F9"/>
+
+                    <!-- Mot de passe -->
+                    <Label
+                        Text="Mot de passe"
+                        FontAttributes="Bold"
+                        TextColor="#334155"/>
+
+                    <Entry
+                        x:Name="MotDePasseEntry"
+                        Placeholder="Entrez votre mot de passe"
+                        IsPassword="True"
+                        TextColor="Black"
+                        BackgroundColor="#F1F5F9"/>
+
+                    <!-- Message d'erreur -->
+                    <Label
+                        x:Name="ErreurLabel"
+                        Text="Adresse e-mail ou mot de passe incorrect."
+                        TextColor="#D32F2F"
+                        IsVisible="False"
+                        HorizontalTextAlignment="Center"/>
+
+                    <!-- Bouton de connexion -->
+                    <Button
+                        Text="Se connecter"
+                        BackgroundColor="#1976D2"
+                        TextColor="White"
+                        CornerRadius="12"
+                        HeightRequest="55"
+                        Clicked="Connexion_Clicked"/>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+        </VerticalStackLayout>
+
+    </ScrollView>
+
+</ContentPage>

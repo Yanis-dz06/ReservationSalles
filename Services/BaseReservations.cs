@@ -10,12 +10,18 @@ public class BaseReservations
 
     private readonly SQLiteAsyncConnection baseDeDonnees;
 
+    private readonly SemaphoreSlim verrouInitialisation = new(1, 1);
+    private bool estInitialisee = false;
+
     public BaseReservations()
     {
-        DirectoryInfo? dossier = new DirectoryInfo(AppContext.BaseDirectory);
+        DirectoryInfo? dossier =
+            new DirectoryInfo(AppContext.BaseDirectory);
 
         while (dossier != null &&
-               !File.Exists(Path.Combine(dossier.FullName, "ReservationSalles.csproj")))
+               !File.Exists(Path.Combine(
+                   dossier.FullName,
+                   "ReservationSalles.csproj")))
         {
             dossier = dossier.Parent;
         }
@@ -24,33 +30,104 @@ public class BaseReservations
             dossier?.FullName ?? AppContext.BaseDirectory,
             "reservations.db3");
 
-        this.baseDeDonnees = new SQLiteAsyncConnection(
+        baseDeDonnees = new SQLiteAsyncConnection(
             chemin,
             storeDateTimeAsTicks: false);
     }
 
     public async Task Initialiser()
     {
-        await this.baseDeDonnees.CreateTableAsync<Reservation>();
+        await verrouInitialisation.WaitAsync();
+
+        try
+        {
+            if (estInitialisee)
+                return;
+
+            // Créer la table si elle n'existe pas.
+            // Ajouter les colonnes manquantes si nécessaire.
+            await baseDeDonnees.CreateTableAsync<Reservation>();
+
+            // Mettre les anciennes réservations sans statut
+            // dans la catégorie Confirmée.
+            await baseDeDonnees.ExecuteAsync(
+                "UPDATE Reservation " +
+                "SET Statut = ? " +
+                "WHERE Statut IS NULL OR TRIM(Statut) = ''",
+                "Confirmée");
+
+            estInitialisee = true;
+        }
+        finally
+        {
+            verrouInitialisation.Release();
+        }
     }
 
-    public Task<List<Reservation>> Lire()
+    // Lire toutes les réservations
+    public async Task<List<Reservation>> Lire()
     {
-        return this.baseDeDonnees.Table<Reservation>().ToListAsync();
+        await Initialiser();
+
+        return await baseDeDonnees
+            .Table<Reservation>()
+            .ToListAsync();
     }
 
-    public Task<int> Ajouter(Reservation reservation)
+    // Ajouter une réservation
+    public async Task<int> Ajouter(Reservation reservation)
     {
-        return this.baseDeDonnees.InsertAsync(reservation);
+        await Initialiser();
+
+        reservation.Statut = "En attente";
+
+        return await baseDeDonnees.InsertAsync(reservation);
     }
 
-    public Task<int> Modifier(Reservation reservation)
+    // Modifier une réservation
+    public async Task<int> Modifier(Reservation reservation)
     {
-        return this.baseDeDonnees.UpdateAsync(reservation);
+        await Initialiser();
+
+        return await baseDeDonnees.UpdateAsync(reservation);
     }
 
-    public Task<int> Supprimer(Reservation reservation)
+    // Supprimer une réservation
+    public async Task<int> Supprimer(Reservation reservation)
     {
-        return this.baseDeDonnees.DeleteAsync(reservation);
+        await Initialiser();
+
+        return await baseDeDonnees.DeleteAsync(reservation);
+    }
+
+    // Lire uniquement les réservations en attente
+    public async Task<List<Reservation>> LireEnAttente()
+    {
+        await Initialiser();
+
+        return await baseDeDonnees
+            .Table<Reservation>()
+            .Where(r => r.Statut == "En attente")
+            .ToListAsync();
+    }
+
+    // Accepter une réservation
+    public async Task<int> Accepter(Reservation reservation)
+    {
+        await Initialiser();
+
+        reservation.Statut = "Confirmée";
+
+        return await baseDeDonnees.UpdateAsync(reservation);
+    }
+
+    // Refuser une réservation
+    public async Task<int> Refuser(Reservation reservation)
+    {
+        await Initialiser();
+
+        reservation.Statut = "Refusée";
+
+        return await baseDeDonnees.UpdateAsync(reservation);
     }
 }

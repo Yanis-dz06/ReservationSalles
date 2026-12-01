@@ -15,4 +15,7 @@ public class Reservation
     public DateTime Date { get; set; }
 
     public string PlageHoraire { get; set; } = string.Empty;
+
+    // Statut de validation par l'administrateur
+    public string Statut { get; set; } = "En attente";
 }

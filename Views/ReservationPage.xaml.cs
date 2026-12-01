@@ -1,4 +1,6 @@
 
+using System;
+using System.Collections.Generic;
 using ReservationSalles.Models;
 using ReservationSalles.Services;
 using ReservationSalles.ViewModels;
@@ -9,7 +11,6 @@ namespace ReservationSalles.Views;
 public partial class ReservationPage : ContentPage
 {
     private readonly ReservationViewModel _viewModel;
-
     private int _reservationId;
 
     public string ReservationId
@@ -51,6 +52,9 @@ public partial class ReservationPage : ContentPage
                 }
             }
         }
+
+        // Actualiser les plages horaires disponibles
+        await _viewModel.ActualiserHoraires();
     }
 
     public void ChargerReservation(Reservation reservation)

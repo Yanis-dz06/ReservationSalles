@@ -7,7 +7,8 @@
     Title="Mes réservations"
     BackgroundColor="White">
 
-    <Grid Padding="30" RowDefinitions="Auto,*"
+    <Grid Padding="30"
+          RowDefinitions="Auto,*"
           RowSpacing="20">
 
         <!-- Partie haute -->
@@ -32,6 +33,16 @@
                 HeightRequest="55"
                 Clicked="Ajouter_Clicked"/>
 
+            <!-- Barre de recherche -->
+            <SearchBar
+              Placeholder="Rechercher une réservation..."
+                Text="{Binding TexteRecherche}"
+                BackgroundColor="#F1F5F9"
+                TextColor="Black"
+                PlaceholderColor="Gray"
+                FontSize="16"
+                HeightRequest="55"/>
+
         </VerticalStackLayout>
 
         <!-- Liste des réservations -->
@@ -39,6 +50,15 @@
             Grid.Row="1"
             ItemsSource="{Binding Reservations}"
             SelectionMode="None">
+
+            <CollectionView.EmptyView>
+                <Label
+                    Text="Aucune réservation trouvée."
+                    TextColor="Gray"
+                    FontSize="18"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"/>
+            </CollectionView.EmptyView>
 
             <CollectionView.ItemTemplate>
 

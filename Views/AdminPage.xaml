@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:converters="clr-namespace:ReservationSalles.Converters"
+    x:Class="ReservationSalles.Views.AdminPage"
+    Title="Administration"
+    BackgroundColor="#F5F7FB">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:StatutAttenteConverter
+                x:Key="StatutAttenteConverter"/>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid
+        Padding="25"
+        RowDefinitions="Auto,Auto,*"
+        RowSpacing="20">
+
+        <!-- EN-TÊTE -->
+        <Grid
+            Grid.Row="0"
+            ColumnDefinitions="*,Auto"
+            ColumnSpacing="15">
+
+            <VerticalStackLayout Spacing="8">
+
+                <Label
+                    Text="Administration"
+                    FontSize="30"
+                    FontAttributes="Bold"
+                    TextColor="#1976D2"/>
+
+                <Label
+                    Text="Gestion des réservations"
+                    FontSize="16"
+                    TextColor="#64748B"/>
+
+            </VerticalStackLayout>
+
+            <Button
+                Grid.Column="1"
+                Text="Se déconnecter"
+                BackgroundColor="#DC2626"
+                TextColor="White"
+                CornerRadius="10"
+                Clicked="Deconnexion_Clicked"/>
+
+        </Grid>
+
+        <!-- ONGLETS -->
+        <Grid
+            Grid.Row="1"
+            ColumnDefinitions="*,*,*"
+            ColumnSpacing="10">
+
+            <Button
+                x:Name="BoutonAttente"
+                Grid.Column="0"
+                Text="En attente"
+                BackgroundColor="#D97706"
+                TextColor="White"
+                CornerRadius="10"
+                Clicked="Attente_Clicked"/>
+
+            <Button
+                x:Name="BoutonConfirmees"
+                Grid.Column="1"
+                Text="Confirmées"
+                BackgroundColor="#64748B"
+                TextColor="White"
+                CornerRadius="10"
+                Clicked="Confirmees_Clicked"/>
+
+            <Button
+                x:Name="BoutonRefusees"
+                Grid.Column="2"
+                Text="Refusées"
+                BackgroundColor="#64748B"
+                TextColor="White"
+                CornerRadius="10"
+                Clicked="Refusees_Clicked"/>
+
+        </Grid>
+
+        <!-- TABLEAU -->
+        <Border
+            Grid.Row="2"
+            BackgroundColor="White"
+            Stroke="#E2E8F0"
+            StrokeShape="RoundRectangle 12">
+
+            <ScrollView Orientation="Horizontal">
+
+                <Grid
+                    WidthRequest="1120"
+                    RowDefinitions="Auto,*">
+
+                    <!-- TITRES DES COLONNES -->
+                    <Grid
+                        Grid.Row="0"
+                        BackgroundColor="#E8EFF8"
+                        Padding="15"
+                        ColumnDefinitions="130,180,140,170,130,*,170"
+                        ColumnSpacing="10">
+
+                        <Label Grid.Column="0"
+                               Text="ID"
+                               FontAttributes="Bold"
+                               TextColor="#334155"/>
+
+                        <Label Grid.Column="1"
+                               Text="Salle"
+                               FontAttributes="Bold"
+                               TextColor="#334155"/>
+
+                        <Label Grid.Column="2"
+                               Text="Utilisateur"
+                               FontAttributes="Bold"
+                               TextColor="#334155"/>
+
+                        <Label Grid.Column="3"
+                               Text="Date"
+                               FontAttributes="Bold"
+                               TextColor="#334155"/>
+
+                        <Label Grid.Column="4"
+                               Text="Horaire"
+                               FontAttributes="Bold"
+                               TextColor="#334155"/>
+
+                        <Label Grid.Column="5"
+                               Text="Statut"
+                               FontAttributes="Bold"
+                               TextColor="#334155"/>
+
+                        <Label Grid.Column="6"
+                               Text="Actions"
+                               FontAttributes="Bold"
+                               TextColor="#334155"/>
+
+                    </Grid>
+
+                    <!-- LIGNES -->
+                    <CollectionView
+                        x:Name="ListeReservations"
+                        Grid.Row="1"
+                        SelectionMode="None">
+
+                        <CollectionView.EmptyView>
+                            <Label
+                                Text="Aucune réservation dans cette catégorie."
+                                Padding="25"
+                                TextColor="Gray"
+                                HorizontalTextAlignment="Center"/>
+                        </CollectionView.EmptyView>
+
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+
+                                <Grid
+                                    Padding="15"
+                                    ColumnDefinitions="130,180,140,170,130,*,170"
+                                    ColumnSpacing="10"
+                                    MinimumHeightRequest="65">
+
+                                    <Label
+                                        Grid.Column="0"
+                                        Text="{Binding Id}"
+                                        TextColor="#334155"
+                                        VerticalOptions="Center"/>
+
+                                    <Label
+                                        Grid.Column="1"
+                                        Text="{Binding NomSalle}"
+                                        FontAttributes="Bold"
+                                        TextColor="#1976D2"
+                                        VerticalOptions="Center"/>
+
+                                    <Label
+                                        Grid.Column="2"
+                                        Text="{Binding NomUtilisateur}"
+                                        TextColor="#334155"
+                                        VerticalOptions="Center"/>
+
+                                    <Label
+                                        Grid.Column="3"
+                                        Text="{Binding Date, StringFormat='{0:dd/MM/yyyy}'}"
+                                        TextColor="#334155"
+                                        VerticalOptions="Center"/>
+
+                                    <Label
+                                        Grid.Column="4"
+                                        Text="{Binding PlageHoraire}"
+                                        TextColor="#334155"
+                                        VerticalOptions="Center"/>
+
+                                    <!-- STATUT -->
+                                    <Border
+                                        Grid.Column="5"
+                                        BackgroundColor="#FEF3C7"
+                                        Stroke="#FCD34D"
+                                        StrokeShape="RoundRectangle 8"
+                                        Padding="10,6"
+                                        HorizontalOptions="Start"
+                                        VerticalOptions="Center">
+
+                                        <Border.Triggers>
+
+                                            <DataTrigger
+                                                TargetType="Border"
+                                                Binding="{Binding Statut}"
+                                                Value="Confirmée">
+                                                <Setter
+                                                    Property="BackgroundColor"
+                                                    Value="#DCFCE7"/>
+                                                <Setter
+                                                    Property="Stroke"
+                                                    Value="#86EFAC"/>
+                                            </DataTrigger>
+
+                                            <DataTrigger
+                                                TargetType="Border"
+                                                Binding="{Binding Statut}"
+                                                Value="Refusée">
+                                                <Setter
+                                                    Property="BackgroundColor"
+                                                    Value="#FEE2E2"/>
+                                                <Setter
+                                                    Property="Stroke"
+                                                    Value="#FCA5A5"/>
+                                            </DataTrigger>
+
+                                        </Border.Triggers>
+
+                                        <HorizontalStackLayout Spacing="5">
+
+                                            <Label
+                                                Text="{Binding Statut}"
+                                                FontAttributes="Bold"
+                                                TextColor="#B45309"
+                                                FontSize="13">
+
+                                                <Label.Triggers>
+                                                    <DataTrigger
+                                                        TargetType="Label"
+                                                        Binding="{Binding Statut}"
+                                                        Value="Confirmée">
+                                                        <Setter Property="TextColor"
+                                                                Value="#15803D"/>
+                                                    </DataTrigger>
+
+                                                    <DataTrigger
+                                                        TargetType="Label"
+                                                        Binding="{Binding Statut}"
+                                                        Value="Refusée">
+                                                        <Setter Property="TextColor"
+                                                                Value="#B91C1C"/>
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+
+                                            </Label>
+
+                                            <Label
+                                                Text="◷"
+                                                FontSize="15"
+                                                TextColor="#B45309">
+
+                                                <Label.Triggers>
+                                                    <DataTrigger
+                                                        TargetType="Label"
+                                                        Binding="{Binding Statut}"
+                                                        Value="Confirmée">
+                                                        <Setter Property="Text"
+                                                                Value="✓"/>
+                                                        <Setter Property="TextColor"
+                                                                Value="#15803D"/>
+                                                    </DataTrigger>
+
+                                                    <DataTrigger
+                                                        TargetType="Label"
+                                                        Binding="{Binding Statut}"
+                                                        Value="Refusée">
+                                                        <Setter Property="Text"
+                                                                Value="✕"/>
+                                                        <Setter Property="TextColor"
+                                                                Value="#B91C1C"/>
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+
+                                            </Label>
+
+                                        </HorizontalStackLayout>
+
+                                    </Border>
+
+                                    <!-- ACTIONS -->
+                                    <HorizontalStackLayout
+                                        Grid.Column="6"
+                                        Spacing="5"
+                                        VerticalOptions="Center"
+                                        IsVisible="{Binding Statut,
+                                            Converter={StaticResource StatutAttenteConverter}}">
+
+                                        <Button
+                                            Text="✓"
+                                            BackgroundColor="#16A34A"
+                                            TextColor="White"
+                                            CornerRadius="8"
+                                            WidthRequest="55"
+                                            Clicked="Accepter_Clicked"
+                                            CommandParameter="{Binding .}"/>
+
+                                        <Button
+                                            Text="✕"
+                                            BackgroundColor="#DC2626"
+                                            TextColor="White"
+                                            CornerRadius="8"
+                                            WidthRequest="55"
+                                            Clicked="Refuser_Clicked"
+                                            CommandParameter="{Binding .}"/>
+
+                                    </HorizontalStackLayout>
+
+                                </Grid>
+
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+
+                    </CollectionView>
+
+                </Grid>
+
+            </ScrollView>
+
+        </Border>
+
+    </Grid>
+
+</ContentPage>

@@ -5,105 +5,374 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ReservationSalles.Views.DashboardPage"
     Title="Tableau de bord"
-    BackgroundColor="White">
+    BackgroundColor="#F3F6FC">
 
-    <Grid Padding="30">
+    <ScrollView>
+        <Grid Padding="20"
+              RowDefinitions="Auto,Auto,*,*"
+              RowSpacing="14">
 
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+            <!-- EN-TÊTE -->
+            <Grid Grid.Row="0"
+                  ColumnDefinitions="*,Auto"
+                  ColumnSpacing="12">
 
-        <!-- Partie haute -->
-        <VerticalStackLayout
-            Grid.Row="0"
-            Spacing="10">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Tableau de bord"
+                           FontSize="27"
+                           FontAttributes="Bold"
+                           TextColor="#1E3A5F"/>
 
-            <Label
-                Text="Réservation de salles"
-                Style="{StaticResource TitrePage}"/>
-
-            <Label
-                Text="Bienvenue dans votre espace de réservation"
-                Style="{StaticResource SousTitre}"/>
-
-        </VerticalStackLayout>
-
-        <!-- Cartes statistiques -->
-        <HorizontalStackLayout
-            Grid.Row="1"
-            Spacing="30"
-            HorizontalOptions="Center"
-            VerticalOptions="Center">
-
-            <!-- Salles disponibles -->
-            <Frame
-                WidthRequest="220"
-                HeightRequest="150"
-                BackgroundColor="#E3F2FD"
-                CornerRadius="20"
-                Padding="20">
-
-                <VerticalStackLayout>
-
-                    <Label
-                        Text="Salles disponibles"
-                        FontSize="18"
-                        FontAttributes="Bold"
-                        TextColor="#1976D2"
-                        HorizontalOptions="Center"/>
-
-                    <Label
-                        Text="{Binding NombreSallesDisponibles}"
-                        FontSize="45"
-                        TextColor="#1976D2"
-                        HorizontalOptions="Center"/>
-
+                    <Label Text="Gestion des réservations de salles"
+                           FontSize="14"
+                           TextColor="#64748B"/>
                 </VerticalStackLayout>
 
-            </Frame>
+                <HorizontalStackLayout Grid.Column="1"
+                                       Spacing="8"
+                                       VerticalOptions="Center">
 
-            <!-- Réservations enregistrées -->
-            <Frame
-                WidthRequest="220"
-                HeightRequest="150"
-                BackgroundColor="#E3F2FD"
-                CornerRadius="20"
-                Padding="20">
+                    <Button Text="Besoin d'aide ?"
+                            BackgroundColor="White"
+                            TextColor="#1976D2"
+                            BorderColor="#CBD5E1"
+                            BorderWidth="1"
+                            CornerRadius="8"
+                            Clicked="Aide_Clicked"/>
 
-                <VerticalStackLayout>
+                    <Button Text="Administration"
+                            BackgroundColor="#1976D2"
+                            TextColor="White"
+                            CornerRadius="8"
+                            Clicked="Administration_Clicked"/>
+                </HorizontalStackLayout>
+            </Grid>
 
-                    <Label
-                        Text="Réservations enregistrées"
-                        FontSize="18"
-                        FontAttributes="Bold"
-                        TextColor="#1976D2"
-                        HorizontalOptions="Center"/>
+            <!-- QUATRE CARTES -->
+            <Grid Grid.Row="1"
+                  ColumnDefinitions="*,*,*,*"
+                  ColumnSpacing="12">
 
-                    <Label
-                        Text="{Binding NombreReservations}"
-                        FontSize="45"
-                        TextColor="#1976D2"
-                        HorizontalOptions="Center"/>
+                <Border Grid.Column="0"
+                        BackgroundColor="White"
+                        Stroke="#E2E8F0"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="15">
 
-                </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Salles disponibles"
+                               FontSize="14"
+                               TextColor="#64748B"/>
+                        <Label Text="{Binding NombreSallesDisponibles}"
+                               FontSize="30"
+                               FontAttributes="Bold"
+                               TextColor="#1976D2"/>
+                    </VerticalStackLayout>
+                </Border>
 
-            </Frame>
+                <Border Grid.Column="1"
+                        BackgroundColor="White"
+                        Stroke="#E2E8F0"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="15">
 
-        </HorizontalStackLayout>
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Réservations"
+                               FontSize="14"
+                               TextColor="#64748B"/>
+                        <Label Text="{Binding NombreReservations}"
+                               FontSize="30"
+                               FontAttributes="Bold"
+                               TextColor="#1976D2"/>
+                    </VerticalStackLayout>
+                </Border>
 
-        <!-- Bouton -->
-        <Button
-            Grid.Row="2"
-            Text="Voir les salles"
-            Style="{StaticResource BoutonPrincipal}"
-            HeightRequest="60"
-            FontSize="20"
-            CornerRadius="20"
-            Margin="0,20,0,0"
-            Command="{Binding VoirLesSallesCommand}"/>
+                <Border Grid.Column="2"
+                        BackgroundColor="White"
+                        Stroke="#E2E8F0"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="15">
 
-    </Grid>
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="En attente"
+                               FontSize="14"
+                               TextColor="#64748B"/>
+                        <Label Text="{Binding NombreEnAttente}"
+                               FontSize="30"
+                               FontAttributes="Bold"
+                               TextColor="#D97706"/>
+                    </VerticalStackLayout>
+                </Border>
 
+                <Border Grid.Column="3"
+                        BackgroundColor="White"
+                        Stroke="#E2E8F0"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="15">
+
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Confirmées"
+                               FontSize="14"
+                               TextColor="#64748B"/>
+                        <Label Text="{Binding NombreConfirmees}"
+                               FontSize="30"
+                               FontAttributes="Bold"
+                               TextColor="#16A34A"/>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- PARTIE CENTRALE -->
+            <Grid Grid.Row="2"
+                  ColumnDefinitions="2*,*"
+                  ColumnSpacing="14">
+
+                <!-- RÉSERVATIONS RÉCENTES -->
+                <Border Grid.Column="0"
+                        BackgroundColor="White"
+                        Stroke="#E2E8F0"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="15">
+
+                    <Grid RowDefinitions="Auto,Auto,*"
+                          RowSpacing="10">
+
+                        <Label Text="Réservations récentes"
+                               FontSize="19"
+                               FontAttributes="Bold"
+                               TextColor="#334155"/>
+
+                        <Grid Grid.Row="1"
+                              ColumnDefinitions="*,*,*,*"
+                              ColumnSpacing="8"
+                              Padding="5">
+
+                            <Label Grid.Column="0"
+                                   Text="Salle"
+                                   FontAttributes="Bold"
+                                   TextColor="#334155"/>
+
+                            <Label Grid.Column="1"
+                                   Text="Utilisateur"
+                                   FontAttributes="Bold"
+                                   TextColor="#334155"/>
+
+                            <Label Grid.Column="2"
+                                   Text="Date"
+                                   FontAttributes="Bold"
+                                   TextColor="#334155"/>
+
+                            <Label Grid.Column="3"
+                                   Text="Statut"
+                                   FontAttributes="Bold"
+                                   TextColor="#334155"/>
+                        </Grid>
+
+                        <CollectionView Grid.Row="2"
+                                        ItemsSource="{Binding ReservationsRecentes}"
+                                        SelectionMode="None"
+                                        HeightRequest="185">
+
+                            <CollectionView.EmptyView>
+                                <Label Text="Aucune réservation récente."
+                                       TextColor="Gray"
+                                       Padding="10"/>
+                            </CollectionView.EmptyView>
+
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="*,*,*,*"
+                                          ColumnSpacing="8"
+                                          Padding="5"
+                                          MinimumHeightRequest="35">
+
+                                        <Label Grid.Column="0"
+                                               Text="{Binding NomSalle}"
+                                               TextColor="#1976D2"
+                                               FontSize="13"/>
+
+                                        <Label Grid.Column="1"
+                                               Text="{Binding NomUtilisateur}"
+                                               TextColor="#334155"
+                                               FontSize="13"/>
+
+                                        <Label Grid.Column="2"
+                                               Text="{Binding Date, StringFormat='{0:dd/MM/yyyy}'}"
+                                               TextColor="#334155"
+                                               FontSize="13"/>
+
+                                        <Label Grid.Column="3"
+                                               Text="{Binding Statut}"
+                                               FontSize="13"
+                                               TextColor="#D97706">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label"
+                                                             Binding="{Binding Statut}"
+                                                             Value="Confirmée">
+                                                    <Setter Property="TextColor"
+                                                            Value="#16A34A"/>
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label"
+                                                             Binding="{Binding Statut}"
+                                                             Value="Refusée">
+                                                    <Setter Property="TextColor"
+                                                            Value="#DC2626"/>
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </Grid>
+                </Border>
+
+                <!-- ACTIONS RAPIDES -->
+                <Border Grid.Column="1"
+                        BackgroundColor="White"
+                        Stroke="#E2E8F0"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="15">
+
+                    <VerticalStackLayout Spacing="15">
+                        <Label Text="Actions rapides"
+                               FontSize="19"
+                               FontAttributes="Bold"
+                               TextColor="#334155"/>
+
+                        <Button Text="Voir les salles"
+                                BackgroundColor="#1976D2"
+                                TextColor="White"
+                                CornerRadius="8"
+                                HeightRequest="48"
+                                Command="{Binding VoirLesSallesCommand}"/>
+
+                        <Button Text="Mes réservations"
+                                BackgroundColor="#E3F2FD"
+                                TextColor="#1976D2"
+                                CornerRadius="8"
+                                HeightRequest="48"
+                                Clicked="MesReservations_Clicked"/>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- PARTIE INFÉRIEURE -->
+            <Grid Grid.Row="3"
+                  ColumnDefinitions="2*,*"
+                  ColumnSpacing="14">
+
+                <!-- GRAPHIQUE -->
+                <Border Grid.Column="0"
+                        BackgroundColor="White"
+                        Stroke="#E2E8F0"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="15">
+
+                    <Grid RowDefinitions="Auto,*"
+                          RowSpacing="12">
+
+                        <Label Text="Réservations par salle"
+                               FontSize="19"
+                               FontAttributes="Bold"
+                               TextColor="#334155"/>
+
+                        <CollectionView Grid.Row="1"
+                                        ItemsSource="{Binding StatistiquesSalles}"
+                                        SelectionMode="None"
+                                        HeightRequest="215"
+                                        HorizontalOptions="Fill">
+
+                            <CollectionView.ItemsLayout>
+                                <LinearItemsLayout Orientation="Horizontal"
+                                                   ItemSpacing="15"/>
+                            </CollectionView.ItemsLayout>
+
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <VerticalStackLayout WidthRequest="125"
+                                                         Spacing="5"
+                                                         HorizontalOptions="Center">
+
+                                        <Grid HeightRequest="155">
+                                            <Border BackgroundColor="#3B82F6"
+                                                    StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 6"
+                                                    WidthRequest="75"
+                                                    HeightRequest="{Binding HauteurBarre}"
+                                                    MaximumHeightRequest="150"
+                                                    VerticalOptions="End"
+                                                    HorizontalOptions="Center"/>
+                                        </Grid>
+
+                                        <Label Text="{Binding NombreReservations}"
+                                               FontSize="14"
+                                               FontAttributes="Bold"
+                                               TextColor="#1976D2"
+                                               HorizontalOptions="Center"/>
+
+                                        <Label Text="{Binding NomSalle}"
+                                               FontSize="13"
+                                               TextColor="#334155"
+                                               HorizontalOptions="Center"/>
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </Grid>
+                </Border>
+
+                <!-- RÉSUMÉ -->
+                <Border Grid.Column="1"
+                        BackgroundColor="White"
+                        Stroke="#E2E8F0"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="15">
+
+                    <VerticalStackLayout Spacing="18">
+
+                        <Label Text="Résumé des demandes"
+                               FontSize="19"
+                               FontAttributes="Bold"
+                               TextColor="#334155"/>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="En attente"
+                                   TextColor="#64748B"/>
+                            <Label Grid.Column="1"
+                                   Text="{Binding NombreEnAttente}"
+                                   FontAttributes="Bold"
+                                   TextColor="#D97706"/>
+                        </Grid>
+
+                        <BoxView HeightRequest="1"
+                                 Color="#E2E8F0"/>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Confirmées"
+                                   TextColor="#64748B"/>
+                            <Label Grid.Column="1"
+                                   Text="{Binding NombreConfirmees}"
+                                   FontAttributes="Bold"
+                                   TextColor="#16A34A"/>
+                        </Grid>
+
+                        <BoxView HeightRequest="1"
+                                 Color="#E2E8F0"/>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Total des demandes"
+                                   TextColor="#64748B"/>
+                            <Label Grid.Column="1"
+                                   Text="{Binding NombreReservations}"
+                                   FontAttributes="Bold"
+                                   TextColor="#1976D2"/>
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+        </Grid>
+    </ScrollView>
 </ContentPage>

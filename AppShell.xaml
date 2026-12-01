@@ -9,15 +9,27 @@
     Title="ReservationSalles">
 
     <!-- Tableau de bord -->
-    <ShellContent
-        Title="Tableau de bord"
-        ContentTemplate="{DataTemplate views:DashboardPage}"
-        Route="DashboardPage" />
+    <FlyoutItem Title="Tableau de bord" Route="Dashboard">
+        <ShellContent
+            Title="Tableau de bord"
+            ContentTemplate="{DataTemplate views:DashboardPage}"
+            Route="DashboardPage" />
+    </FlyoutItem>
 
     <!-- Mes réservations -->
-    <ShellContent
-        Title="Mes réservations"
-        ContentTemplate="{DataTemplate views:ReservationsPage}"
-        Route="ReservationsPage" />
+    <FlyoutItem Title="Mes réservations" Route="Reservations">
+        <ShellContent
+            Title="Mes réservations"
+            ContentTemplate="{DataTemplate views:ReservationsPage}"
+            Route="ReservationsPage" />
+    </FlyoutItem>
+
+    <!-- Connexion administrateur -->
+    <FlyoutItem Title="Administration" Route="Administration">
+        <ShellContent
+            Title="Connexion administrateur"
+            ContentTemplate="{DataTemplate views:AdminLoginPage}"
+            Route="AdminLoginPage" />
+    </FlyoutItem>
 
 </Shell>
